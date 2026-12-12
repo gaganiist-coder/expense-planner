@@ -1,0 +1,12 @@
+{
+  "name": "expense-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Upload bills, pick a project, download one Excel per project with expenses and taxes in euros.",
+  "scripts": {
+    "start": "node server.js",
+    "sample": "node scripts/make-sample.js"
+  },
+  "engines": { "node": ">=18" },
+  "devDependencies": { "exceljs": "4.4.0" }
+}

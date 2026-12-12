@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expense planner</title>
+<meta name="theme-color" content="#00a86b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e8f5ee);--em:#00a86b;--band:light-dark(#00a86b,#0a3a27);--pink:light-dark(#ffd6e0,#3b1f29);--line:light-dark(#dcdcdc,#1d3a2d);--mute:light-dark(#555,#9fbcad);--card:light-dark(#fff,#06190f);--warn:light-dark(#b3261e,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0}h2{font-size:24px;font-weight:800;display:flex;gap:12px;align-items:center}
+.n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:17px;flex:none}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+select,input{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;min-height:48px}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);margin:0}
+section{padding:26px 0;border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>header{background:var(--band);color:#fff;padding:30px 0 26px}header h1{font-size:clamp(32px,6vw,46px);font-weight:800}header p{margin:8px 0 0;font-size:17px}</style>
+<header><div class="wrap"><h1>Expense planner</h1><p>Add your bills, pick a project for each, download Excel. All amounts come out in euros.</p></div></header>
+
+<style>
+.zone{margin-top:16px;background:var(--pink);border:3px dashed var(--ink);border-radius:18px;min-height:200px;display:grid;place-items:center;text-align:center;padding:22px;cursor:pointer}
+.zone.over{background:color-mix(in srgb,var(--em) 25%,var(--pink))}
+.zone b{display:block;font-size:26px;font-weight:800;margin-bottom:6px}
+#prog{margin-top:12px;font-weight:700;min-height:1.5em}#errs{color:var(--warn);font-size:14px}
+</style>
+<style>#gate{background:var(--pink);padding:18px 0}#gate .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#gate input{flex:1 1 180px}</style>
+<div id="gate" hidden><div class="wrap"><strong>Enter the access code you were given</strong><div class="row"><input type="text" id="code" autocomplete="off" aria-label="Access code"><button id="codeGo">Continue</button></div></div></div>
+<section><div class="wrap">
+  <h2><span class="n">1</span>Add bills</h2>
+  <div class="zone" id="zone" tabindex="0" role="button" aria-label="Add bills"><div><b>Tap to add bills</b>Photos or PDFs, as many as you like. You can also drag them here.</div></div>
+  <input type="file" id="file" multiple accept="image/*,application/pdf,.pdf" hidden>
+  <div id="prog" aria-live="polite"></div><div id="errs"></div>
+</div></section>
+
+<style>
+.projs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:6px 6px 6px 14px;border-radius:99px;background:var(--pink);font-weight:700}
+.chip button{min-height:32px;width:32px;padding:0;border:0;background:transparent;color:inherit;font-size:18px;opacity:.6}
+.addp{display:flex;gap:8px}.addp input{flex:1}
+.bill{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px) 40px;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bill strong{display:block}.bill .sub{font-size:14px;color:var(--mute)}
+.bill .x{min-height:40px;width:40px;padding:0;background:transparent;color:var(--mute);border:0;font-size:20px}
+.bill select.need{border-color:var(--warn)}
+@media(max-width:560px){.bill{grid-template-columns:minmax(0,1fr) 40px}.bill select{grid-column:1/2;grid-row:2}}
+.empty{color:var(--mute);padding:14px 0}
+.all{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px;font-size:15px}
+</style>
+<section><div class="wrap">
+  <h2><span class="n">2</span>Pick a project for each bill</h2>
+  <div class="projs" id="projs"></div>
+  <div class="addp"><input type="text" id="newP" placeholder="Add a project (client or hotel name)" aria-label="New project name"><button id="addP">Add</button></div>
+  <div id="list" style="margin-top:18px"></div>
+</div></section>
+
+<style>.dls{display:flex;flex-direction:column;gap:10px;margin-top:16px}.dls button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center}#msg{margin-top:10px;font-weight:700;min-height:1.5em}</style>
+<section style="border:0"><div class="wrap">
+  <h2><span class="n">3</span>Download Excel</h2>
+  <p class="note" style="margin-top:8px">One file per project, ready to send to that client's finance team.</p>
+  <div class="dls" id="dls"></div><div id="msg" aria-live="polite"></div>
+  <p class="note" style="margin-top:18px"><button class="ghost" id="clear" style="min-height:40px;font-size:14px">Start over</button></p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
+<script src="rates.js" defer></script>
+<script src="excel.js" defer></script>
+<script src="app.js" defer></script>
+</body></html>
